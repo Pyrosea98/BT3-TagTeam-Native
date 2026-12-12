@@ -1,0 +1,29 @@
+{
+  "status": "Prepared and tested; not published",
+  "revision": "nightly-20261211-6d665cfa",
+  "version": "0.5.alpha.esencia",
+  "runtime": {
+    "Tenkaichi3Decomp.exe": "6d665cfac1214bacbba97438e8e0cd56be3831298806c38530fe240e018fa3f3",
+    "Tenkaichi3Decomp.exe.mem": "f57039549bd85cea7c2781dbb867a64c0e60856f582a146e45b5478b58c2dfb1",
+    "Tenkaichi3Decomp.dat": "900bf72a554e00aad098aa57e650035f5dcc37381001e575cac934af9747db8e",
+    "SDL3.dll": "49db50085edc74c2b5962f010e2416557188dcc67d6fb8a61381de2a2cd3a287"
+  },
+  "windows_update_from": "0.5.alpha.esencia / esencia-20261125",
+  "requires_iso_for_update": false,
+  "fresh_import_required": true,
+  "nightly_enrollment": "automatic once; later user choice retained",
+  "private_recording_and_test_aids": false,
+  "resource_parity": "83764 canonical game resources exact; 131 legacy imported map-size differences retain chosen import; runtime 1x/2x/4x profiles identical to preview",
+  "validation": [
+    "actual public old updater engine and archive/feed contract",
+    "actual compiled full and update installers",
+    "authenticated fresh ISO import and data overlays",
+    "launcher wish migration and repeated opening",
+    "packaged native boot with copied settings/saves and automatic capture inputs"
+  ],
+  "limits": [
+    "Not every mode replayed in these packaging tests; previous installed cumulative QA retained.",
+    "Severe crater stress frame-rate limitation remains.",
+    "No publication performed."
+  ]
+}

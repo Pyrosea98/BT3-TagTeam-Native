@@ -13,6 +13,8 @@ def fetch_json(url):
   return json.loads(raw)
 
 def config(app):
+ from nightly_channel import ensure
+ ensure(app)
  p=Path(app)/'update-preferences.json'
  return json.loads(p.read_text()) if p.exists() else {'channel':'nightly','check_on_launch':True}
 

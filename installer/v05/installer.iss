@@ -1,9 +1,9 @@
-﻿#define AppVersion "0.5.alpha.esencia"
+﻿#define AppVersion "0.5.alpha.esencia.nightly-20261211"
 [Setup]
 AppId=BT3TagTeam-Native-v05
 AppName=BT3 Tag Team + Real Power Scale
 AppVersion={#AppVersion}
-VersionInfoVersion=0.5.0.4
+VersionInfoVersion=0.5.0.5
 DefaultDirName={localappdata}\Programs\BT3TagTeam-v05
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -11,7 +11,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=payload\assets\BT3TagTeam.ico
 UninstallDisplayIcon={app}\Play.exe
 OutputDir=release
-OutputBaseFilename=BT3-TagTeam-v0.5.alpha.esencia-Windows-Setup
+OutputBaseFilename=BT3-TagTeam-v0.5.alpha.esencia.nightly-20261211-Windows-Setup
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern dark
@@ -51,7 +51,9 @@ spanish.UpdateAutomatic=Buscar actualizaciones al iniciar el juego
 Name: "desktopicon"; Description: "{cm:DesktopShortcut}"
 Name: "startmenuicon"; Description: "{cm:StartMenuShortcut}"
 [Files]
-Source: "payload\*"; DestDir: "{app}"; Excludes: "data\*,__pycache__\*,*.pyc,*.pyo"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "payload\*"; DestDir: "{app}"; Excludes: "data\*,__pycache__\*,*.pyc,*.pyo,bootstrap\payload\blobs\*,import-data\deltas\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "payload\bootstrap\payload\blobs\*"; DestDir: "{app}\bootstrap\payload\blobs"; Flags: ignoreversion recursesubdirs createallsubdirs nocompression
+Source: "payload\import-data\deltas\*"; DestDir: "{app}\import-data\deltas"; Flags: ignoreversion recursesubdirs createallsubdirs nocompression
 [Icons]
 Name: "{autodesktop}\BT3 Tag Team v0.5.alpha.esencia"; Filename: "{app}\Play.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 Name: "{userprograms}\BT3 Tag Team v0.5.alpha.esencia\Play"; Filename: "{app}\Play.exe"; WorkingDir: "{app}"; Tasks: startmenuicon
@@ -61,7 +63,7 @@ Name: "{userprograms}\BT3 Tag Team v0.5.alpha.esencia\Check for updates"; Filena
 Filename: "{code:ManualPath}"; Description: "{cm:Manual}"; Flags: postinstall shellexec skipifsilent unchecked
 Filename: "{app}\Play.exe"; Description: "{cm:Launch}"; WorkingDir: "{app}"; Flags: postinstall nowait skipifsilent unchecked
 [Code]
-var OptionsPage, UpdatePage: TWizardPage; MapBox, RecommendedBox, SaveBox, CheckUpdatesBox: TNewCheckBox; ChannelBox: TNewComboBox;
+var OptionsPage, UpdatePage: TWizardPage; MapBox, RecommendedBox, SaveBox, DragonBox, CheckUpdatesBox: TNewCheckBox; ChannelBox: TNewComboBox;
 function ManualPath(Param: String): String;
 var Locale: String;
 begin
@@ -87,9 +89,14 @@ begin
   SaveBox.Caption := CustomMessage('SaveChoice'); SaveBox.Checked := True;
   if ExpandConstant('{param:COMPLETEDSAVE|yes}') = 'no' then SaveBox.Checked := False;
   SaveBox.SetBounds(0,ScaleY(116),OptionsPage.SurfaceWidth,ScaleY(40));
+  DragonBox := TNewCheckBox.Create(OptionsPage); DragonBox.Parent := OptionsPage.Surface;
+  if ActiveLanguage = 'spanish' then DragonBox.Caption := 'Desbloquear todo (incluye recompensas de deseos)'
+  else DragonBox.Caption := 'Unlock everything (including wish rewards)';
+  DragonBox.Checked := ExpandConstant('{param:DRAGONREWARDS|earn}') <> 'earn';
+  DragonBox.SetBounds(0,ScaleY(161),OptionsPage.SurfaceWidth,ScaleY(40));
   UpdatePage := CreateCustomPage(OptionsPage.ID,CustomMessage('UpdateTitle'),CustomMessage('UpdateDescription'));
   ChannelBox := TNewComboBox.Create(UpdatePage); ChannelBox.Parent := UpdatePage.Surface;
-  ChannelBox.Style := csDropDownList; ChannelBox.Items.Add('stable'); ChannelBox.Items.Add('nightly'); ChannelBox.ItemIndex := 1;
+  ChannelBox.Style := csDropDownList; ChannelBox.Items.Add('stable'); ChannelBox.Items.Add('nightly'); ChannelBox.ItemIndex := 1; ChannelBox.Enabled := False;
   ChannelBox.SetBounds(0,ScaleY(20),ScaleX(220),ScaleY(30));
   CheckUpdatesBox := TNewCheckBox.Create(UpdatePage); CheckUpdatesBox.Parent := UpdatePage.Surface;
   CheckUpdatesBox.Caption := CustomMessage('UpdateAutomatic'); CheckUpdatesBox.Checked := True;
@@ -100,7 +107,7 @@ var Language, Choices, UpdatePrefs: String;
 begin
   if CurStep = ssPostInstall then begin
     if ActiveLanguage = 'spanish' then Language := 'es' else Language := 'en';
-    Choices := '{"language":"'+Language+'","expanded_maps":'+JsonBool(MapBox.Checked)+',"recommended":'+JsonBool(RecommendedBox.Checked)+',"completed_save":'+JsonBool(SaveBox.Checked)+'}';
+    Choices := '{"language":"'+Language+'","expanded_maps":'+JsonBool(MapBox.Checked)+',"recommended":'+JsonBool(RecommendedBox.Checked)+',"completed_save":'+JsonBool(SaveBox.Checked or DragonBox.Checked)+',"dragon_all":'+JsonBool(DragonBox.Checked)+'}';
     if not SaveStringToFile(ExpandConstant('{app}\install-choices.json'),Choices,False) then
       RaiseException('Could not save installation choices.');
     UpdatePrefs := '{"channel":"'+ChannelBox.Text+'","check_on_launch":'+JsonBool(CheckUpdatesBox.Checked)+'}';

@@ -18,7 +18,17 @@ def seed_settings(language,recommended):
     if not path.exists():
         values=(APP/'recommended-settings.txt').read_text(encoding='utf-8')if recommended else 'update_check=0\nshow_credits_at_startup=1\ncoop_fusion_controls=0\ncoop_fusion_swap_seconds=10\n'
         values+='\nmod_language='+str(int(language=='es'))+'\n';path.write_text(values,encoding='utf-8')
-    if CHOICES.get('completed_save',True):
+    journal=DATA/'.dragon-rewards-v1/pending.json'
+    if journal.exists():
+        from dragon_rewards import apply
+        apply(DATA, 'keep')
+    from dragon_rewards import installer_choice
+    installer_choice(DATA, 'migrate', app=APP, explicit=True)
+    if CHOICES.get('completed_save',True) or CHOICES.get('dragon_all',False):
+        from dragon_rewards import CARD, installer_choice
+        seed = APP/'save-seed'/CARD.name/CARD.name
+        if not (DATA/CARD).exists():
+            installer_choice(DATA, 'all' if CHOICES.get('dragon_all',False) else 'earn', seed, app=APP)
         folder=DATA/'saves/card1/BASLUS-21678DBZT3';folder.mkdir(parents=True,exist_ok=True)
         for p in(APP/'save-seed/BASLUS-21678DBZT3').glob('*'):
             dst=folder/p.name
@@ -32,6 +42,20 @@ def game_environment():
         BT3_SETTINGS=str(DATA / 'bt3_settings.txt'),
         BT3_SAVES=str(DATA / 'saves'),
         BT3_GPU_API='vulkan',
+        BT3_GS='gpu',
+        BT3_ESENCIA_INTERFACE='1',
+        BT3_ESENCIA_TITLE=str(APP/'esencia-3d/titulo'),
+        BT3_ESENCIA_TOUR_SERIES=str(APP/'esencia-3d/torneos-serie'),
+        BT3_ESENCIA_TOUR_WORLD=str(APP/'esencia-3d/torneo-mundial'),
+        BT3_ESENCIA_TOUR_BIG=str(APP/'esencia-3d/gran-torneo'),
+        BT3_ARCADE_ASSETS=str(APP/'esencia-3d/arcade'),
+        BT3_ESENCIA_COMBAT_ART=str(APP/'esencia-3d/combate'),
+        BT3_MENU_SE_GAIN='200',
+        BT3_MAP_PROFILES=str(APP/'map-profiles-20261129'),
+        BT3_FILE_ALIAS=';'.join([
+            'disc/DATA/ESCTITLE.ADX='+str(APP/'esencia-3d/titulo/Final-Triumph.adx'),
+            'pak3us2/64974.bin='+str(APP/'esencia-3d/audio/Solid-State-Scouter.adx'),
+            'pzs3us2/64974.bin='+str(APP/'esencia-3d/audio/Solid-State-Scouter.adx')]),
         BT3_STAGES=str(APP / 'stages'),
         BT3_SONGS=str(APP / 'songs-esencia'),
         BT3_STORY_LIBRARY='1',
@@ -42,7 +66,10 @@ def game_environment():
     return env
 def prepare_release():
     bundle=APP/'bootstrap/payload'
-    if bundle.is_dir() and not (APP/'alpha-update-receipt.json').exists():
+    receipt=APP/'alpha-update-receipt.json'
+    target=json.loads((APP/'release-profile.json').read_text())['revision']
+    done=json.loads(receipt.read_text()).get('revision') if receipt.exists() else None
+    if bundle.is_dir() and done != target:
         from update_engine import apply
         apply(APP,bundle)
 
@@ -59,6 +86,8 @@ def play():
         if digest(APP/name)!=h:raise RuntimeError('Game program failed verification: '+name)
     log=(DATA/'game.log').open('ab');subprocess.Popen([str(APP/'Tenkaichi3Decomp.exe')],cwd=APP,env=game_environment(),stdout=log,stderr=log);log.close();return 0
 def main():
+    from nightly_channel import ensure
+    ensure(APP)
     if '--updates'in sys.argv:
         from update_ui import run
         run(APP);return 0
@@ -73,13 +102,13 @@ def main():
     root=tk.Tk();root.title('BT3 Tag Team + Real Power Scale 0.5.alpha.esencia');root.configure(bg='#000000');root.geometry('900x'+str(min(850,int(root.winfo_screenheight()*.9))));root.minsize(640,500)
     try:root.iconbitmap(str(APP/'assets/BT3TagTeam.ico'))
     except tk.TclError:pass
-    lang=tk.StringVar(value=LANG);expanded=tk.BooleanVar(value=CHOICES.get('expanded_maps',True));recommended=tk.BooleanVar(value=CHOICES.get('recommended',True));completed=tk.BooleanVar(value=CHOICES.get('completed_save',True))
+    lang=tk.StringVar(value=LANG);expanded=tk.BooleanVar(value=CHOICES.get('expanded_maps',True));recommended=tk.BooleanVar(value=CHOICES.get('recommended',True));completed=tk.BooleanVar(value=CHOICES.get('completed_save',True)); dragon_all=tk.BooleanVar(value=CHOICES.get('dragon_all',False))
     tk.OptionMenu(root,lang,'en','es').pack(anchor='ne',padx=16,pady=4)
     tk.Label(root,text='Tag Team Mod / Real Power Scale',bg='black',fg='#ffcf55',font=('Segoe UI',21,'bold')).pack(pady=6)
     panel=attach(root,APP/'assets/credits-v04',lambda:lang.get());panel.pack(fill='both',expand=True,padx=14,pady=4)
-    labels=[('expanded',expanded),('recommended',recommended),('completed',completed)];boxes=[]
-    words={'en':dict(expanded='Use 2x maps (unchecked: normal size)',recommended='Use recommended settings',completed='Start with all content unlocked (existing saves are kept)',choose='Choose ISO and prepare game',ready='Use original Power Scale BETA 8, or the compatible R4 normal/2x ISO. Your ISO is not changed.',manual='Open manual',cancel='Cancel import'),
-    'es':dict(expanded='Usar mapas 2x (sin marcar: tamaño normal)',recommended='Usar ajustes recomendados',completed='Empezar con todo desbloqueado (se conservan las partidas existentes)',choose='Elegir ISO y preparar el juego',ready='Usa Power Scale BETA 8 original o la ISO R4 normal/2x compatible. Tu ISO no se modifica.',manual='Abrir manual',cancel='Cancelar importación')}
+    labels=[('expanded',expanded),('recommended',recommended),('completed',completed),('dragon_all',dragon_all)];boxes=[]
+    words={'en':dict(dragon_all='Unlock everything (including wish rewards)',expanded='Use 2x maps (unchecked: normal size)',recommended='Use recommended settings',completed='Start with all content unlocked (existing saves are kept)',choose='Choose ISO and prepare game',ready='Use original Power Scale BETA 8, or the compatible R4 normal/2x ISO. Your ISO is not changed.',manual='Open manual',cancel='Cancel import'),
+    'es':dict(dragon_all='Desbloquear todo (incluye recompensas de deseos)',expanded='Usar mapas 2x (sin marcar: tamaño normal)',recommended='Usar ajustes recomendados',completed='Empezar con todo desbloqueado (se conservan las partidas existentes)',choose='Elegir ISO y preparar el juego',ready='Usa Power Scale BETA 8 original o la ISO R4 normal/2x compatible. Tu ISO no se modifica.',manual='Abrir manual',cancel='Cancelar importación')}
     for key,var in labels:
         box=tk.Checkbutton(root,variable=var,bg='black',fg='white',selectcolor='#172636',activebackground='black',activeforeground='white',font=('Segoe UI',11));box.pack(anchor='w',padx=26,pady=2);boxes.append((key,box))
     status=tk.StringVar();tk.Label(root,textvariable=status,bg='black',fg='white',wraplength=820,font=('Segoe UI',10)).pack(pady=6)
@@ -91,12 +120,12 @@ def main():
         choose.configure(text=words[lang.get()]['choose']);guide.configure(text=words[lang.get()]['manual']);stop.configure(text=words[lang.get()]['cancel'])
         if not running[0]:status.set(words[lang.get()]['ready'])
     def close():
-        if running[0]:cancel.set();status.set('Cancelling…'if lang.get()=='en'else'Cancelando…')
+        if running[0]:cancel.set();status.set('Cancellingâ€¦'if lang.get()=='en'else'Cancelandoâ€¦')
         else:root.destroy()
     def start():
         source=filedialog.askopenfilename(parent=root,title=words[lang.get()]['choose'],filetypes=[('ISO','*.iso'),('All files','*.*')])
         if not source:return
-        selection=dict(language=lang.get(),recommended=recommended.get(),completed_save=completed.get(),expanded_maps=expanded.get());running[0]=True;cancel.clear();choose.configure(state='disabled');stop.configure(state='normal')
+        selection=dict(language=lang.get(),recommended=recommended.get(),completed_save=completed.get(),dragon_all=dragon_all.get(),expanded_maps=expanded.get());running[0]=True;cancel.clear();choose.configure(state='disabled');stop.configure(state='normal')
         for k,b in boxes:b.configure(state='disabled')
         def worker():
             try:

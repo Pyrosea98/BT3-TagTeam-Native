@@ -80,7 +80,12 @@ def apply(app,bundle,check=False):
   else:
    import fcntl
    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-  try:return _apply(app,bundle,check)
+  try:
+   result=_apply(app,bundle,check)
+   if not check:
+    from nightly_channel import ensure
+    ensure(app)
+   return result
   finally:
    lock.seek(0)
    if os.name=='nt':msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1)
