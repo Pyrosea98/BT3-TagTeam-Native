@@ -52,7 +52,8 @@ def available(app):
  app=Path(app);p=app/'online-update-receipt.json'
  receipt=json.loads(p.read_text()) if p.exists() else {}
  profile=json.loads((app/'release-profile.json').read_text())
- return choose(fetch_json('https://api.github.com/repos/'+REPO+'/releases?per_page=30'),config(app)['channel'],profile,receipt)
+ from bt3_stream import offer
+ return offer(app,fetch_json('https://api.github.com/repos/'+REPO+'/releases?per_page=30'),config(app)['channel'],profile,receipt,choose)
 
 def trusted_url(url):
  from urllib.parse import urlparse
@@ -80,6 +81,9 @@ def unpack(archive,destination):
  if not (destination/'payload/update.json').is_file():raise ValueError('Missing update manifest')
 
 def install(app,release,report=lambda x:None):
+ if release.get('stream'):
+  import bt3_stream
+  return bt3_stream.install(app,release,report)
  from update_engine import apply
  app=Path(app);trusted_url(release['url'])
  if not 0<release['bytes']<=MAX_DOWNLOAD:raise ValueError('Invalid download size')

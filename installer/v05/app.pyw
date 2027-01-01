@@ -9,6 +9,8 @@ APP=Path(__file__).resolve().parent
 def data_root():
     p=APP/'data-root.txt'
     return Path(p.read_text(encoding='utf-8-sig').strip()).expanduser().resolve()if p.exists()else APP/'data'
+from bt3_stream import recover
+recover(APP)
 DATA=data_root();DATA.mkdir(parents=True,exist_ok=True)
 choice=APP/'install-choices.json'
 CHOICES=json.loads(choice.read_text(encoding='utf-8-sig'))if choice.exists()else{}

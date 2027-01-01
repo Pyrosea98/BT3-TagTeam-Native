@@ -1,10 +1,1 @@
-{
-  "revision": "nightly-20261211-6d665cfa",
-  "runtime": {
-    "Tenkaichi3Decomp.exe": "6d665cfac1214bacbba97438e8e0cd56be3831298806c38530fe240e018fa3f3",
-    "Tenkaichi3Decomp.exe.mem": "f57039549bd85cea7c2781dbb867a64c0e60856f582a146e45b5478b58c2dfb1",
-    "Tenkaichi3Decomp.dat": "900bf72a554e00aad098aa57e650035f5dcc37381001e575cac934af9747db8e",
-    "SDL3.dll": "49db50085edc74c2b5962f010e2416557188dcc67d6fb8a61381de2a2cd3a287"
-  },
-  "game_iso_assets_included": false
-}
+{"revision":"nightly-20261231-734b6b2d","base":"50e3e31f082cc741735ee905fbc2c0f49efbd33b","runtime":{"Tenkaichi3Decomp.dat":"c8952b470c4791d8bdda2da9e93a7ce6d176f5a5105b2f00bb6db5c765d1fd83","Tenkaichi3Decomp.exe.mem":"7d9ec8ee10f5bb274fed0c30ff478aa7c6d3305a3f6a3ccd0b0f12fd41446964","Tenkaichi3Decomp.exe":"f3cabb0a5eb6c85c74574d42bf597e8489255ea0046263128eee59bcfb8f2e8e"},"index":"e9ee71a873ca7bb81f699e3b9c041a68afb20b626ec94e32026d9668c9d52dfc","content":{"BT3-TagTeam-v0.5.alpha.esencia.nightly-20261231-Windows-Data-001.bin":{"bytes":536716187,"sha256":"6bb2391884cbdba6c411897a7fd37da875f11df7fa3f5a351b45497d3e205140"},"BT3-TagTeam-v0.5.alpha.esencia.nightly-20261231-Windows-Data-002.bin":{"bytes":536823816,"sha256":"35e8070f948e5b155b6598b0ce109f9d982f83509e87fd1e15af8599d10cc106"},"BT3-TagTeam-v0.5.alpha.esencia.nightly-20261231-Windows-Data-003.bin":{"bytes":455095658,"sha256":"3af5b871247b616d3ab4dee08c167bcbc551fbb817338a074ed32bc7b5491f29"},"BT3-TagTeam-v0.5.alpha.esencia.nightly-20261231-Windows-Update.zip":{"bytes":1716606,"sha256":"fbb9a2d192051cf3d0f7c802d9062e0c8d898244efec7d7105b23517e6e56bf0"}}}
