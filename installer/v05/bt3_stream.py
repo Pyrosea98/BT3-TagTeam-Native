@@ -69,13 +69,21 @@ def saved(p, data):
 def full_hash(h):
     return isinstance(h,str) and bool(re.fullmatch('[0-9a-f]{64}',h))
 
-def index(app):
-    f = safe(app,'nightly-parts.json')
+PREV='nightly-20261231-734b6b2d'
+LATEST='nightly-20270101-hf1-ebb11fc2'
+PATCH='v0.5.alpha.esencia.nightly-20270101-hf1'
+HPIN='644e745307f3391f25b0d1827b7d31a83b1d00abbf26c76b366e9ea57c512e82'
+
+def index(app, revision):
+    require(revision in (BASE,PREV,LATEST),'Nightly de origen no admitida')
+    later=revision!=BASE
+    pin=HPIN if later else PIN
+    f = safe(app,'hotfix-parts.json' if later else 'nightly-parts.json')
     require(f.stat().st_size<=40*1024**2)
     data=f.read_bytes()
-    require(hexdigest(data)==PIN, 'Índice local dañado')
+    require(hexdigest(data)==pin, 'Índice local dañado')
     idx=json.loads(data)
-    require(idx['base']==BASE and idx['revision']!=BASE and idx['schema']==2)
+    require(idx['base']==(PREV if later else BASE) and idx['revision']==(LATEST if later else PREV) and idx['schema']==2)
     require(re.fullmatch(r'v0\.5\.alpha\.esencia\.nightly-[a-z0-9.-]+',idx['tag']))
     require(re.fullmatch(r'nightly-[a-z0-9.-]+',idx['revision']))
     parts=idx['parts']
@@ -90,7 +98,11 @@ def part_name(tag,i):
 def offer(app, releases, channel, profile, receipt, legacy):
     if channel!='nightly':
         return legacy(releases,channel,profile,receipt)
-    idx=index(app)
+    revision=profile.get('revision')
+    idx=index(app,revision)
+    if revision==BASE:
+        # A client still waiting for 31 must finish its data first.
+        releases=[r for r in releases if r.get('tag_name')==idx['tag']]
     # A partial feed must never offer the bridge again or reinstall an older game.
     pinned=next((r for r in releases if r.get('tag_name')==idx['tag'] and not r.get('draft')),None)
     if not pinned:return None
@@ -102,7 +114,7 @@ def offer(app, releases, channel, profile, receipt, legacy):
                 return legacy([r],channel,profile,receipt)
             continue
         if profile.get('revision')==idx['revision']:return None
-        require(profile.get('revision')==BASE,'Primero instala la Nightly del 11 de diciembre')
+        require(profile.get('revision')==idx['base'],'Primero instala la Nightly del 11 de diciembre')
         require(r.get('prerelease') and '<!-- bt3-revision: '+idx['revision']+' -->' in (r.get('body') or ''))
         for p in idx['parts']:
             matches=[x for x in r['assets'] if x['name']==p['name']]
@@ -110,8 +122,8 @@ def offer(app, releases, channel, profile, receipt, legacy):
             a=matches[0]
             require(a['size']==p['size'] and a['digest']=='sha256:'+p['sha256'] and
                     a['browser_download_url']==url(idx,p),'Metadatos incorrectos')
-        return dict(stream=True,tag=idx['tag'],sha256=PIN,bytes=sum(p['size'] for p in idx['parts']),
-                    title='Nightly PC · 2/2 · Datos y motor / Game update',notes=r.get('body',''),page=r['html_url'])
+        return dict(stream=True,tag=idx['tag'],sha256=(PIN if revision==BASE else HPIN),bytes=sum(p['size'] for p in idx['parts']),
+                    title=('Nightly PC · Datos del 31 / Dec 31 data' if revision==BASE else 'Nightly PC · Hotfix 1'),notes=r.get('body',''),page=r['html_url'])
     return None
 
 def url(idx,p):
@@ -204,7 +216,7 @@ def rollback(app,updates):
     marker=pending_path(updates)
     if not marker.exists():return
     tx=read(marker); d=data_root(app)
-    require(tx['app']==str(app) and tx['data']==str(d) and tx['pin']==PIN,'Revisa las rutas de recuperación')
+    require(tx['app']==str(app) and tx['data']==str(d) and tx['pin'] in (PIN,HPIN),'Revisa las rutas de recuperación')
     idle()
     for i in reversed(range(len(tx['rows']))):
         name,old,new=tx['rows'][i]
@@ -235,7 +247,7 @@ def recover(app):
 def plan(app,d,idx):
     profile=read(safe(app,'release-profile.json'))
     receipt=read(safe(app,'alpha-update-receipt.json'))
-    require(profile['revision']==receipt['revision']==BASE and profile['version']=='0.5.alpha.esencia','Primero completa la Nightly del 11 de diciembre')
+    require(profile['revision']==idx['base'] and receipt['revision'] in ('nightly-20270101-hf1-client',idx['base']) and profile['version']=='0.5.alpha.esencia','Primero completa la Nightly del 11 de diciembre')
     require(safe(d,'gamedata/import-receipt.json').is_file(),'Importación necesaria')
     for n in (*TRIO,'SDL3.dll'):
         require(digest(safe(app,n))==profile['runtime'][n],'Motor modificado: '+n)
@@ -267,24 +279,26 @@ def install(app,release,report=lambda _:None,open_url=None):
         rollback(app,updates)
         idle()
         require(read(safe(app,'update-preferences.json'))['channel']=='nightly','Canal Nightly requerido')
-        idx=index(app)
-        require(release['tag']==idx['tag'] and release['sha256']==PIN)
+        revision=read(safe(app,'release-profile.json'))['revision']
+        idx=index(app,revision)
+        pin=PIN if revision==BASE else HPIN
+        require(release['tag']==idx['tag'] and release['sha256']==pin)
         d=data_root(app)
         todo,profile,receipt=plan(app,d,idx)
         need=sum(r['size']+4096 for r in todo)+sum(p['size'] for p in idx['parts'])+128*1024**2
         require(min(shutil.disk_usage(app).free,shutil.disk_usage(d).free)>need,'Espacio insuficiente para la actualización')
-        cache=safe(updates,'parts-'+PIN)
+        cache=safe(updates,'parts-'+pin)
         parts=download(idx,cache,report,open_url or urllib.request.urlopen)
         token=uuid.uuid4().hex
         receipt.update(revision=idx['revision'],files=len(todo),backup=str(workspace(updates,d,token,'')))
         extra={'alpha-update-receipt.json':enc(receipt),
-               'online-update-receipt.json':enc({'tag':idx['tag'],'asset_sha256':PIN}),
+               'online-update-receipt.json':enc({'tag':idx['tag'],'asset_sha256':pin}),
                'release-profile.json':enc(profile)}
         for name,data in extra.items():
             dst=target(app,d,name)
             todo.append(dict(name=name,before=digest(dst) if dst.exists() else None,sha256=hexdigest(data)))
         rows=[[r['name'],r['before'],r['sha256']] for r in todo]
-        tx=dict(token=token,rows=rows,app=str(app),data=str(d),pin=PIN)
+        tx=dict(token=token,rows=rows,app=str(app),data=str(d),pin=pin)
         marker=pending_path(updates)
         journal=enc(tx)
         saved(marker,journal)

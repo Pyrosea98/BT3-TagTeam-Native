@@ -1,1 +1,21 @@
-{"revision":"nightly-20261231-734b6b2d","base":"50e3e31f082cc741735ee905fbc2c0f49efbd33b","runtime":{"Tenkaichi3Decomp.dat":"c8952b470c4791d8bdda2da9e93a7ce6d176f5a5105b2f00bb6db5c765d1fd83","Tenkaichi3Decomp.exe.mem":"7d9ec8ee10f5bb274fed0c30ff478aa7c6d3305a3f6a3ccd0b0f12fd41446964","Tenkaichi3Decomp.exe":"f3cabb0a5eb6c85c74574d42bf597e8489255ea0046263128eee59bcfb8f2e8e"},"index":"e9ee71a873ca7bb81f699e3b9c041a68afb20b626ec94e32026d9668c9d52dfc","content":{"BT3-TagTeam-v0.5.alpha.esencia.nightly-20261231-Windows-Data-001.bin":{"bytes":536716187,"sha256":"6bb2391884cbdba6c411897a7fd37da875f11df7fa3f5a351b45497d3e205140"},"BT3-TagTeam-v0.5.alpha.esencia.nightly-20261231-Windows-Data-002.bin":{"bytes":536823816,"sha256":"35e8070f948e5b155b6598b0ce109f9d982f83509e87fd1e15af8599d10cc106"},"BT3-TagTeam-v0.5.alpha.esencia.nightly-20261231-Windows-Data-003.bin":{"bytes":455095658,"sha256":"3af5b871247b616d3ab4dee08c167bcbc551fbb817338a074ed32bc7b5491f29"},"BT3-TagTeam-v0.5.alpha.esencia.nightly-20261231-Windows-Update.zip":{"bytes":1716606,"sha256":"fbb9a2d192051cf3d0f7c802d9062e0c8d898244efec7d7105b23517e6e56bf0"}}}
+{
+  "revision": "nightly-20270101-hf1-ebb11fc2",
+  "base": "c04f44cdbcb733955127bef5c89f04a3f031a693",
+  "runtime": {
+    "Tenkaichi3Decomp.dat": "c8952b470c4791d8bdda2da9e93a7ce6d176f5a5105b2f00bb6db5c765d1fd83",
+    "Tenkaichi3Decomp.exe.mem": "3eba50ba1388131370b0e1b47ded51bad6f99219b911907e7ddce1182e3845e9",
+    "Tenkaichi3Decomp.exe": "ebb11fc2b5764ec39e98ad9dc42cdfe9b6d548e633bd2651eb2f7610dcd3b745"
+  },
+  "index": "644e745307f3391f25b0d1827b7d31a83b1d00abbf26c76b366e9ea57c512e82",
+  "content": {
+    "BT3-TagTeam-v0.5.alpha.esencia.nightly-20270101-hf1-Windows-Update.zip": {
+      "bytes": 1718734,
+      "sha256": "4d8b7c89b01775fdeaccca7f9f9830652e19173e419169d84b0ff7afee7388d3"
+    },
+    "BT3-TagTeam-v0.5.alpha.esencia.nightly-20270101-hf1-Windows-Data-001.bin": {
+      "bytes": 12860082,
+      "sha256": "8ff115b09c8038bd1d01e60ab600540881fea697ef098ccd2403708e0ef324a7"
+    }
+  },
+  "previousIndex": "e9ee71a873ca7bb81f699e3b9c041a68afb20b626ec94e32026d9668c9d52dfc"
+}
