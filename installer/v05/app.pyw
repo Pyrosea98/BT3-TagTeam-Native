@@ -72,7 +72,7 @@ def prepare_release():
     target=json.loads((APP/'release-profile.json').read_text())['revision']
     done=json.loads(receipt.read_text()).get('revision') if receipt.exists() else None
     # A verified client-only update keeps the current runtime until the next consent.
-    if done=='nightly-20270101-hf3-client' and target in ('nightly-20261211-6d665cfa','nightly-20261231-734b6b2d','nightly-20270101-hf1-ebb11fc2','nightly-20270101-hf2-e8b9880d'):
+    if done=='nightly-20270102-hf4-client' and target in ('nightly-20261211-6d665cfa','nightly-20261231-734b6b2d','nightly-20270101-hf1-ebb11fc2','nightly-20270101-hf2-e8b9880d','nightly-20270101-hf3-16f2c1ad'):
         return
     if bundle.is_dir() and done != target:
         from update_engine import apply

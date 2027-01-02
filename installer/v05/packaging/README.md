@@ -1,1 +1,1 @@
-Clients missing December 31 data must finish that download first. Hotfix 3 accepts complete December 31, HF1 or HF2. The client and runtime require separate consent. See bt3_stream.py and SOURCE_REVISION.json.
+Clients missing December 31 data must finish that download first. Hotfix 4 accepts complete December 31, HF1, HF2 or HF3. The client and runtime require separate consent. See bt3_stream.py and SOURCE_REVISION.json.

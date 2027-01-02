@@ -1,20 +1,20 @@
 {
-  "revision": "nightly-20270101-hf3-16f2c1ad",
-  "base": "2f73564b45c732e2a13e9a5cb9f98578fcce61f2",
+  "revision": "nightly-20270102-hf4-356c1def",
+  "base": "6c96bf7d22a494d0f3fb36c12b98238fa1f00423",
   "runtime": {
-    "Tenkaichi3Decomp.dat": "475717f5b408abbc787a451199e0baad0574a9f2d871051bc440b0cda794be83",
-    "Tenkaichi3Decomp.exe.mem": "ffeee789f36cbfa49cdf84edddef54c9556bf4abb80a24ec404cbc9ee3e63ecc",
-    "Tenkaichi3Decomp.exe": "16f2c1ade7ba1c993bea0f9d47776d0ba3cc2d59e39c6223218ebfb00b754ddd"
+    "Tenkaichi3Decomp.dat": "75a1989c5cd525e3deb25ba54bf7128d78d377c5da906b8b4557e47fe08c64e4",
+    "Tenkaichi3Decomp.exe.mem": "d3e59fbe71ef55023bb2156cf5b5b13703209889ceb2cc8d9d2a4ac1f3361794",
+    "Tenkaichi3Decomp.exe": "356c1defe72031522cec9d56675b94683bb4133df0588b50c95b286e0f4d167c"
   },
-  "index": "a88133a549ad78188f5d98ef75820c2365e0316a7da986e5321cbc0e46903d6f",
+  "index": "4bacf3847eee6a365fa74257ba0fa2f53cd233d08b148c151610cba390866d88",
   "content": {
-    "BT3-TagTeam-v0.5.alpha.esencia.nightly-20270101-hf3-Windows-Update.zip": {
-      "bytes": 1721558,
-      "sha256": "c997c51f002f25cf8dd7bdfa88b2c493824ec6f0c6f499d4792f1efa22d1bd53"
+    "BT3-TagTeam-v0.5.alpha.esencia.nightly-20270102-hf4-Windows-Update.zip": {
+      "bytes": 1722670,
+      "sha256": "35d0c2b2e7ceb4eb65b5fd5a7091f85f5854da08de56a7f0564ac2261fc82b9e"
     },
-    "BT3-TagTeam-v0.5.alpha.esencia.nightly-20270101-hf3-Windows-Data-001.bin": {
-      "bytes": 12849231,
-      "sha256": "dda604e74508bbc2f21fcbb6f692323a8a283e23b29a3dca00459410c70f79a5"
+    "BT3-TagTeam-v0.5.alpha.esencia.nightly-20270102-hf4-Windows-Data-001.bin": {
+      "bytes": 12853155,
+      "sha256": "03fc6e5cac28105f2cd661a4a8d3c16efe52da295f7c9076175c1f1f7505b87c"
     }
   },
   "previousIndex": "e9ee71a873ca7bb81f699e3b9c041a68afb20b626ec94e32026d9668c9d52dfc"
