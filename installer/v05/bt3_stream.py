@@ -70,12 +70,13 @@ def full_hash(h):
     return isinstance(h,str) and bool(re.fullmatch('[0-9a-f]{64}',h))
 
 PREV='nightly-20261231-734b6b2d'
-LATEST='nightly-20270101-hf1-ebb11fc2'
-PATCH='v0.5.alpha.esencia.nightly-20270101-hf1'
-HPIN='644e745307f3391f25b0d1827b7d31a83b1d00abbf26c76b366e9ea57c512e82'
+HF1='nightly-20270101-hf1-ebb11fc2'
+LATEST='nightly-20270101-hf2-e8b9880d'
+PATCH='v0.5.alpha.esencia.nightly-20270101-hf2'
+HPIN='39b663e39a4a84fcea5792894e897e1fb83f88d46b30079f4a95758f37648314'
 
 def index(app, revision):
-    require(revision in (BASE,PREV,LATEST),'Nightly de origen no admitida')
+    require(revision in (BASE,PREV,HF1,LATEST),'Nightly de origen no admitida')
     later=revision!=BASE
     pin=HPIN if later else PIN
     f = safe(app,'hotfix-parts.json' if later else 'nightly-parts.json')
@@ -86,6 +87,11 @@ def index(app, revision):
     require(idx['base']==(PREV if later else BASE) and idx['revision']==(LATEST if later else PREV) and idx['schema']==2)
     require(re.fullmatch(r'v0\.5\.alpha\.esencia\.nightly-[a-z0-9.-]+',idx['tag']))
     require(re.fullmatch(r'nightly-[a-z0-9.-]+',idx['revision']))
+    if revision==HF1:
+        require(idx['alternate']['revision']==HF1 and set(idx['alternate']['files'])==set(TRIO))
+        idx['base']=HF1
+        for row in idx['files']:
+            row['before']=idx['alternate']['files'][row['name']]
     parts=idx['parts']
     require(1<=len(parts)<=16 and sum(p['size'] for p in parts)<=8*LIMIT)
     for i,p in enumerate(parts):
@@ -123,7 +129,7 @@ def offer(app, releases, channel, profile, receipt, legacy):
             require(a['size']==p['size'] and a['digest']=='sha256:'+p['sha256'] and
                     a['browser_download_url']==url(idx,p),'Metadatos incorrectos')
         return dict(stream=True,tag=idx['tag'],sha256=(PIN if revision==BASE else HPIN),bytes=sum(p['size'] for p in idx['parts']),
-                    title=('Nightly PC · Datos del 31 / Dec 31 data' if revision==BASE else 'Nightly PC · Hotfix 1'),notes=r.get('body',''),page=r['html_url'])
+                    title=('Nightly PC · Datos del 31 / Dec 31 data' if revision==BASE else 'Nightly PC · Hotfix 2'),notes=r.get('body',''),page=r['html_url'])
     return None
 
 def url(idx,p):
@@ -247,7 +253,7 @@ def recover(app):
 def plan(app,d,idx):
     profile=read(safe(app,'release-profile.json'))
     receipt=read(safe(app,'alpha-update-receipt.json'))
-    require(profile['revision']==idx['base'] and receipt['revision'] in ('nightly-20270101-hf1-client',idx['base']) and profile['version']=='0.5.alpha.esencia','Primero completa la Nightly del 11 de diciembre')
+    require(profile['revision']==idx['base'] and receipt['revision'] in ('nightly-20270101-hf2-client',idx['base']) and profile['version']=='0.5.alpha.esencia','Primero completa la Nightly del 11 de diciembre')
     require(safe(d,'gamedata/import-receipt.json').is_file(),'Importación necesaria')
     for n in (*TRIO,'SDL3.dll'):
         require(digest(safe(app,n))==profile['runtime'][n],'Motor modificado: '+n)
