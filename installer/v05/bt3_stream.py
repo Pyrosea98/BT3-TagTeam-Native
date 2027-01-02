@@ -71,12 +71,13 @@ def full_hash(h):
 
 PREV='nightly-20261231-734b6b2d'
 HF1='nightly-20270101-hf1-ebb11fc2'
-LATEST='nightly-20270101-hf2-e8b9880d'
-PATCH='v0.5.alpha.esencia.nightly-20270101-hf2'
-HPIN='39b663e39a4a84fcea5792894e897e1fb83f88d46b30079f4a95758f37648314'
+HF2='nightly-20270101-hf2-e8b9880d'
+LATEST='nightly-20270101-hf3-16f2c1ad'
+PATCH='v0.5.alpha.esencia.nightly-20270101-hf3'
+HPIN='a88133a549ad78188f5d98ef75820c2365e0316a7da986e5321cbc0e46903d6f'
 
 def index(app, revision):
-    require(revision in (BASE,PREV,HF1,LATEST),'Nightly de origen no admitida')
+    require(revision in (BASE,PREV,HF1,HF2,LATEST),'Nightly de origen no admitida')
     later=revision!=BASE
     pin=HPIN if later else PIN
     f = safe(app,'hotfix-parts.json' if later else 'nightly-parts.json')
@@ -92,6 +93,11 @@ def index(app, revision):
         idx['base']=HF1
         for row in idx['files']:
             row['before']=idx['alternate']['files'][row['name']]
+    if revision==HF2:
+        require(idx['second']['revision']==HF2 and set(idx['second']['files'])==set(TRIO))
+        idx['base']=HF2
+        for row in idx['files']:
+            row['before']=idx['second']['files'][row['name']]
     parts=idx['parts']
     require(1<=len(parts)<=16 and sum(p['size'] for p in parts)<=8*LIMIT)
     for i,p in enumerate(parts):
@@ -129,7 +135,7 @@ def offer(app, releases, channel, profile, receipt, legacy):
             require(a['size']==p['size'] and a['digest']=='sha256:'+p['sha256'] and
                     a['browser_download_url']==url(idx,p),'Metadatos incorrectos')
         return dict(stream=True,tag=idx['tag'],sha256=(PIN if revision==BASE else HPIN),bytes=sum(p['size'] for p in idx['parts']),
-                    title=('Nightly PC · Datos del 31 / Dec 31 data' if revision==BASE else 'Nightly PC · Hotfix 2'),notes=r.get('body',''),page=r['html_url'])
+                    title=('Nightly PC · Datos del 31 / Dec 31 data' if revision==BASE else 'Nightly PC · Hotfix 3'),notes=r.get('body',''),page=r['html_url'])
     return None
 
 def url(idx,p):
@@ -253,7 +259,7 @@ def recover(app):
 def plan(app,d,idx):
     profile=read(safe(app,'release-profile.json'))
     receipt=read(safe(app,'alpha-update-receipt.json'))
-    require(profile['revision']==idx['base'] and receipt['revision'] in ('nightly-20270101-hf2-client',idx['base']) and profile['version']=='0.5.alpha.esencia','Primero completa la Nightly del 11 de diciembre')
+    require(profile['revision']==idx['base'] and receipt['revision'] in ('nightly-20270101-hf3-client',idx['base']) and profile['version']=='0.5.alpha.esencia','Primero completa la Nightly del 11 de diciembre')
     require(safe(d,'gamedata/import-receipt.json').is_file(),'Importación necesaria')
     for n in (*TRIO,'SDL3.dll'):
         require(digest(safe(app,n))==profile['runtime'][n],'Motor modificado: '+n)

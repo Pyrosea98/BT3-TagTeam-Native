@@ -1,1 +1,1 @@
-December 11 clients complete the pinned December 31 data first. Hotfix 2 accepts verified December 31 and Hotfix 1 runtimes. The app requests consent separately for the client and runtime. See bt3_stream.py and SOURCE_REVISION.json for the current checks.
+Clients missing December 31 data must finish that download first. Hotfix 3 accepts complete December 31, HF1 or HF2. The client and runtime require separate consent. See bt3_stream.py and SOURCE_REVISION.json.
